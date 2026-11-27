@@ -1,0 +1,7 @@
+## Interface: 16001
+## Title: AutoReact
+## Notes: Automatic emotes triggered by what happens around you (attacks, heals, buffs, kills, deaths, targeting).
+## Version: 0.3.0
+## SavedVariables: AutoReactDB
+
+AutoReact.lua

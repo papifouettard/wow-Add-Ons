@@ -1,0 +1,7 @@
+## Interface: 11507, 16001
+## Title: Timbermaw Tracker
+## Notes: Tracks Timbermaw Hold reputation, furbolg kills left and pending feather and bead turn-ins.
+## Version: 1.3.0
+## SavedVariables: TimbermawTrackerDB
+
+TimbermawTracker.lua
