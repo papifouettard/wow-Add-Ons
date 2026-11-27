@@ -30,8 +30,10 @@ The user speaks French: answer in French, but write code, comments and in-game t
 ## Working constraints
 - No Lua interpreter on this machine: code cannot be run or syntax-checked here, only in game.
   Say so when reporting changes.
-- Install: copy the addon folder into `World of Warcraft\<client folder>\Interface\AddOns\`
-  (`_forever_` according to CurseForge guides).
+- Install: copy the addon folder into `World of Warcraft\<client folder>\Interface\AddOns\`.
+  On this machine: `C:\Program Files (x86)\World of Warcraft\_forever_\Interface\AddOns\`.
+  The `deploy-addon` skill (`.claude/skills/`) does it: the assistant installs an addon for an
+  in-game test by itself, then tells the user to `/reload` or restart.
 - Each addon has its own `CLAUDE.md` describing what exists: read it before changing the addon.
 
 ## Tools (`tools/`, Windows PowerShell 5.1)
