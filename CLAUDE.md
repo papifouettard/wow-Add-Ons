@@ -19,8 +19,10 @@ The user speaks French: answer in French, but write code, comments and in-game t
   1.60.1); `DoEmote` is deprecated/removed. Only a hardware event going through secure code
   (e.g. a SecureActionButtonTemplate macro button the player presses) can play an emote, and
   secure attributes cannot be changed in combat.
-- Patch 12.0 notes say registering COMBAT_LOG_EVENT_UNFILTERED errors on 12.0 clients; whether
-  that applies to forever 1.60.1 is unverified.
+- THE COMBAT LOG IS NOT AVAILABLE TO ADDONS on forever 1.60.1, as patch 12.0 notes say: in game
+  (TimbermawTracker, 2026-11-27), either `pcall(RegisterEvent, "COMBAT_LOG_EVENT_UNFILTERED")`
+  failed or no `CombatLogGetCurrentEventInfo` / `C_CombatLog.GetCurrentEventInfo` existed. Never
+  design a feature on the combat log; watch units instead (UNIT_HEALTH, nameplates, target).
 - `TargetUnit`, `TargetLastTarget` and other targeting functions are protected: an addon cannot
   change the player's target. Never design a feature that needs it.
 - `CHAT_MSG_TEXT_EMOTE` payload: text, playerName, ..., guid is the 12th argument.

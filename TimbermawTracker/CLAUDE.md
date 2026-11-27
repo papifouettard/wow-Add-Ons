@@ -11,9 +11,10 @@ it is here.
   2026-11-27, with 1.3.0.
 - Never tested in game so far. Unconfirmed: the Interface number (16001), the dragon crop and
   badge position, the laurel and sprig positions, `SetPortraitToTexture` with an icon file ID,
-  whether a login can trigger one spurious gain flash, whether the combat log can be registered
-  on this client, whether a pet's killing blow fires `PARTY_KILL`, and the furbolg NPC IDs on
-  Forever.
+  whether a login can trigger one spurious gain flash, whether the kill total counts (12.0 may
+  hide unit data in combat), and the furbolg NPC IDs on Forever.
+- Tested in game by the user on 2026-11-27: the window shows, with the French client's standing
+  names; the combat log was refused.
 
 ## Structure (TimbermawTracker.lua)
 - Constants at the top: game values (`FACTION_ID`, `REP_PER_KILL`, `REP_PER_TURNIN`,
@@ -36,11 +37,13 @@ it is here.
   `shown`, `point` (window position). `TimbermawTrackerCharDB` (per character): `kills`.
   Saved variables live in `WTF\`, outside `Interface\AddOns\`: an addon cannot write any other
   file, and this is why an update or a reinstall keeps them.
-- Kill total: the user chose killing blows from the combat log (2026-11-27) over counting
-  reputation gains, because gains stop at the cap. `PARTY_KILL` whose source is the player or
-  their pet, and whose target's NPC ID (6th field of the creature GUID) is in `FURBOLGS`.
-  Kills by other group members are not counted; kills before 1.4.0 are lost. The combat log is
-  registered through `pcall`: if the client refuses it, the window says the total is not tracked.
+- Kill total (2026-11-27): the user wanted kills counted after the reputation cap, so not from
+  reputation gains. Killing blows from the combat log were tried first: the client refused the
+  event (in game). Now `UNIT_HEALTH` on any unit (target, focus, nameplates): a unit that is
+  dead, not `UnitIsTapDenied` (credit goes to the player or their group) and whose NPC ID (6th
+  field of the creature GUID) is in `FURBOLGS` counts once (`countedDeaths` by GUID, session
+  only). Missed: furbolgs dying with no nameplate shown and not targeted. Counted wrongly: an
+  untapped furbolg killed by an NPC in view. Kills before 1.4.0 are lost.
   `FURBOLGS` holds the 13 normal Deadwood/Winterfall IDs from warcraft.wiki.gg; named furbolgs
   are not counted.
 - Slash commands `/grume` and `/timbermaw`: no argument toggles the window; `cap`, `diplo`,

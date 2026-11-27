@@ -59,9 +59,8 @@ local DEFAULTS = { cap = "revered", diplo = 0, shown = true }
 
 local GetCount = (C_Item and C_Item.GetItemCount) or GetItemCount
 local GetIcon = (C_Item and C_Item.GetItemIconByID) or GetItemIcon
-local GetCombatLogEvent = CombatLogGetCurrentEventInfo or (C_CombatLog and C_CombatLog.GetCurrentEventInfo)
 local db, charDb -- account-wide settings, per-character kill total
-local killsTracked -- false when the client refused the combat log event
+local countedDeaths = {} -- GUIDs already counted this session: a death is seen by several units
 local lastRep, previewStanding, currentStyle
 
 local function Format(n)
@@ -138,7 +137,7 @@ local function BuildText(rep, style)
     end
     local itemRep = math.floor(turnIns * REP_PER_TURNIN * mult)
     top[#top + 1] = table.concat(counts, "   ")
-    top[#top + 1] = "Furbolgs killed: " .. (killsTracked and Format(charDb.kills) or "not tracked on this client")
+    top[#top + 1] = "Furbolgs killed: " .. Format(charDb.kills)
 
     if rep >= THRESHOLDS[8] then
         top[#top + 1] = "|cff00ff00Exalted reached!|r"
@@ -408,24 +407,29 @@ end
 
 -- Events --------------------------------------------------------------------
 
--- Counts a furbolg when the player or their pet lands the killing blow.
-local function OnCombatLog()
-    local _, subevent, _, sourceGUID, _, _, _, destGUID = GetCombatLogEvent()
-    if subevent ~= "PARTY_KILL" or not charDb
-        or (sourceGUID ~= UnitGUID("player") and sourceGUID ~= UnitGUID("pet")) then
+-- The combat log is refused on this client, so a kill is a furbolg seen dying (as target, focus
+-- or nameplate) while tapped by the player or their group. UNIT_HEALTH does not fire when a
+-- corpse is targeted later, so only deaths seen as they happen are counted.
+local function OnUnitHealth(unit)
+    if not charDb or not UnitIsDead(unit) or UnitIsTapDenied(unit) then
+        return
+    end
+    local guid = UnitGUID(unit)
+    if not guid or countedDeaths[guid] then
         return
     end
     -- Creature GUID: "Creature-0-server-instance-zone-npcId-spawn".
-    local unitType, _, _, _, _, npcId = strsplit("-", destGUID or "")
+    local unitType, _, _, _, _, npcId = strsplit("-", guid)
     if unitType == "Creature" and FURBOLGS[tonumber(npcId)] then
+        countedDeaths[guid] = true
         charDb.kills = charDb.kills + 1
         Refresh()
     end
 end
 
 frame:SetScript("OnEvent", function(_, event, arg1)
-    if event == "COMBAT_LOG_EVENT_UNFILTERED" then
-        OnCombatLog()
+    if event == "UNIT_HEALTH" then
+        OnUnitHealth(arg1)
         return
     end
     if event == "ADDON_LOADED" then
@@ -454,9 +458,7 @@ frame:RegisterEvent("PLAYER_ENTERING_WORLD")
 frame:RegisterEvent("UPDATE_FACTION")
 frame:RegisterEvent("BAG_UPDATE")
 frame:RegisterEvent("PLAYERBANKSLOTS_CHANGED")
--- Patch 12.0 notes say registering the combat log errors on 12.0 clients: keep the addon working
--- without the kill total if this client refuses it.
-killsTracked = GetCombatLogEvent ~= nil and pcall(frame.RegisterEvent, frame, "COMBAT_LOG_EVENT_UNFILTERED")
+frame:RegisterEvent("UNIT_HEALTH")
 
 -- Slash commands ------------------------------------------------------------
 
