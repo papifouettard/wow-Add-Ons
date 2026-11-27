@@ -1,7 +1,8 @@
 -- Timbermaw Tracker: Timbermaw Hold reputation, kills left and pending turn-ins.
 -- Values are those reported for WoW Forever (November 2026).
 
-local ADDON_NAME = ...
+local ADDON_NAME, ns = ...
+local DEV_MODE = ns.devMode == true -- set by Dev.lua, present only on a development machine
 
 local FACTION_ID = 576
 local REP_PER_KILL = 5          -- normal Deadwood / Winterfall furbolg
@@ -445,7 +446,7 @@ SlashCmdList.TIMBERMAWTRACKER = function(input)
         db.point = nil
         PlaceFrame()
         SetShown(true)
-    elseif cmd == "preview" and (STANDING_KEYS[arg] or arg == "off") then
+    elseif DEV_MODE and cmd == "preview" and (STANDING_KEYS[arg] or arg == "off") then
         previewStanding = STANDING_KEYS[arg]
         SetShown(true)
         Flash(true)
@@ -453,7 +454,9 @@ SlashCmdList.TIMBERMAWTRACKER = function(input)
         Print("/grume - show or hide the window")
         Print("/grume cap honored|revered - standing where kills stop giving rep")
         Print("/grume diplo 0-5 - your Diplomat legacy perk rank")
-        Print("/grume preview neutral|friendly|honored|revered|exalted|off - try a window style")
+        if DEV_MODE then
+            Print("/grume preview neutral|friendly|honored|revered|exalted|off - try a window style")
+        end
         Print("/grume reset - move the window back to the center")
     end
 end

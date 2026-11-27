@@ -4,4 +4,6 @@
 ## Version: 1.3.0
 ## SavedVariables: TimbermawTrackerDB
 
+# Dev.lua exists only on a development machine (not committed, removed from releases).
+Dev.lua
 TimbermawTracker.lua
