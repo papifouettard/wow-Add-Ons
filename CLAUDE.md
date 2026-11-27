@@ -28,4 +28,38 @@ The user speaks French: answer in French, but write code, comments and in-game t
 ## Working constraints
 - No Lua interpreter on this machine: code cannot be run or syntax-checked here, only in game.
   Say so when reporting changes.
-- Install: copy the addon folder into `World of Warcraft\<client folder>\Interface\AddOns\`.
+- Install: copy the addon folder into `World of Warcraft\<client folder>\Interface\AddOns\`
+  (`_forever_` according to CurseForge guides).
+- Each addon has its own `CLAUDE.md` describing what exists: read it before changing the addon.
+
+## Tools (`tools/`, Windows PowerShell 5.1)
+- The user runs the scripts: running PowerShell scripts from the assistant's shell was refused
+  by the permission checks. Give the command with the absolute path (the app's Run button does
+  not start in this folder):
+  `powershell -ExecutionPolicy Bypass -File "C:\Users\Pépé\OneDrive\Documents\WowAddons\tools\<script>.ps1"`.
+  Scripts that draw something also write a PNG preview the assistant can read to check the result.
+- `Tga.ps1`: `SaveTga` writes a WoW-readable TGA (32-bit BGRA, bottom-left origin). Texture sizes
+  must be powers of two.
+- `Draw.ps1`: laurel drawing shared by the texture and logo scripts (`NewLaurel`, `NewSprig`,
+  `Branch`, `Leaf`, `Berry`, `GoldAttributes`). Ornaments are light grey and tinted afterwards.
+- `make-release.ps1 [-Addon <name>]`: builds `dist\<Addon>-<version>.zip` (version read from the
+  .toc) with the addon folder at the root, without `Dev.lua` and `CLAUDE.md`. Entries are added one by one with "/" separators:
+  Windows PowerShell's `CreateFromDirectory` writes "\", which CurseForge and non-Windows unzip
+  tools read as part of the file name.
+- `dist/` and `tools/*-preview*.png` are generated and ignored by git.
+
+## Dev mode
+- An addon's .toc may list `Dev.lua` before its main file. `Dev.lua` exists only on the
+  development machine (ignored by git) and sets `ns.devMode = true` through the addon namespace
+  (`local _, ns = ...`). Development-only commands check that flag, so they do not exist in a
+  release. `make-release.ps1` leaves the file out and removes its lines from the .toc.
+
+## Publishing
+- GitHub: https://github.com/papifouettard/wow-Add-Ons, branch `main`. Commit author is set in
+  the repository config: papifouettard <papifouettard@users.noreply.github.com>. Commit or push
+  only when the user asks.
+- CurseForge: author console at https://authors.curseforge.com. A new project is created first
+  (game, general, description, license), then the zip goes to its Files tab. Each file must be
+  tagged with the game version "Forever", or Forever players do not see it. The project logo
+  must not be a trademarked asset (no Blizzard artwork); summary and description in English.
+  The user signs in, picks the categories and clicks the final submit buttons.

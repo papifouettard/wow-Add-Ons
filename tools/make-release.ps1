@@ -1,9 +1,10 @@
 param([string]$Addon = "TimbermawTracker")
 # Builds dist\<Addon>-<version>.zip, ready to upload to CurseForge: the addon folder at the root
 # of the archive, without Dev.lua and without its line in the .toc, so the release has no
-# development commands.
+# development commands, and without the assistant notes (CLAUDE.md).
 
 $ErrorActionPreference = "Stop"
+Add-Type -AssemblyName System.IO.Compression
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 
 $root = Resolve-Path "$PSScriptRoot\.."
@@ -15,7 +16,8 @@ $stage = Join-Path ([System.IO.Path]::GetTempPath()) "$Addon-release"
 if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }
 $target = Join-Path $stage $Addon
 New-Item -ItemType Directory -Path $target | Out-Null
-Get-ChildItem $source -File | Where-Object { $_.Name -ne "Dev.lua" } | Copy-Item -Destination $target
+$devOnly = @("Dev.lua", "CLAUDE.md")
+Get-ChildItem $source -File | Where-Object { $devOnly -notcontains $_.Name } | Copy-Item -Destination $target
 
 $tocLines = [System.IO.File]::ReadAllLines((Join-Path $target "$Addon.toc"))
 $kept = $tocLines | Where-Object { $_ -ne "Dev.lua" -and $_ -notmatch '^# Dev\.lua' }
@@ -25,7 +27,14 @@ $dist = Join-Path $root "dist"
 New-Item -ItemType Directory -Path $dist -Force | Out-Null
 $zip = Join-Path $dist "$Addon-$version.zip"
 if (Test-Path $zip) { Remove-Item $zip -Force }
-[System.IO.Compression.ZipFile]::CreateFromDirectory($target, $zip, [System.IO.Compression.CompressionLevel]::Optimal, $true)
+# Entries are added one by one so their paths use "/": Windows PowerShell's CreateFromDirectory
+# writes "\", which CurseForge and non-Windows unzip tools read as part of the file name.
+$archive = [System.IO.Compression.ZipFile]::Open($zip, [System.IO.Compression.ZipArchiveMode]::Create)
+Get-ChildItem $target -File | ForEach-Object {
+    [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive, $_.FullName, "$Addon/$($_.Name)",
+        [System.IO.Compression.CompressionLevel]::Optimal) | Out-Null
+}
+$archive.Dispose()
 Remove-Item $stage -Recurse -Force
 
 $archive = [System.IO.Compression.ZipFile]::OpenRead($zip)
