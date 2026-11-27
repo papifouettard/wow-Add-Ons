@@ -44,6 +44,9 @@ it is here.
   field of the creature GUID) is in `FURBOLGS` counts once (`countedDeaths` by GUID, session
   only). Missed: furbolgs dying with no nameplate shown and not targeted. Counted wrongly: an
   untapped furbolg killed by an NPC in view. Kills before 1.4.0 are lost.
+  In game (2026-11-27): the first test counted nothing; kills were counted once enemy
+  nameplates were on, so the window shows a grey reminder while `nameplateShowEnemies` is off
+  (refreshed on CVAR_UPDATE).
   `FURBOLGS` holds the 13 normal Deadwood/Winterfall IDs from warcraft.wiki.gg; named furbolgs
   are not counted.
 - Slash commands `/grume` and `/timbermaw`: no argument toggles the window; `cap`, `diplo`,

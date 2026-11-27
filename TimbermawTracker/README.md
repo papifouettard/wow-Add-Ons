@@ -11,10 +11,10 @@ World of Warcraft: Forever.
 - How many Deadwood / Winterfall furbolgs you still have to kill before kills stop giving
   reputation.
 - How many Deadwood / Winterfall furbolgs this character has killed since the addon was
-  installed, kills after the reputation cap included. A furbolg counts when it dies while it is
-  your target, your focus or shows a nameplate, and you or your group get credit for it: show
-  enemy nameplates (V key by default) so no kill is missed. The total is kept in your `WTF`
-  folder, so updating or reinstalling the addon does not reset it.
+  installed, kills after the reputation cap included. The total is kept in your `WTF` folder,
+  so updating or reinstalling the addon does not reset it.
+  **Enemy nameplates must be on (Ctrl+V by default) for kills to be counted**: the addon sees a
+  furbolg die through its nameplate. The window reminds you when they are off.
 - How many feathers or beads you still need for Exalted.
 
 The window shimmers on every Timbermaw gain, and the kills line blinks when it goes down. It gets

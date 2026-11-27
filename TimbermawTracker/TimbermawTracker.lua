@@ -59,6 +59,7 @@ local DEFAULTS = { cap = "revered", diplo = 0, shown = true }
 
 local GetCount = (C_Item and C_Item.GetItemCount) or GetItemCount
 local GetIcon = (C_Item and C_Item.GetItemIconByID) or GetItemIcon
+local GetCVarBool = (C_CVar and C_CVar.GetCVarBool) or GetCVarBool
 local db, charDb -- account-wide settings, per-character kill total
 local countedDeaths = {} -- GUIDs already counted this session: a death is seen by several units
 local lastRep, previewStanding, currentStyle
@@ -138,6 +139,9 @@ local function BuildText(rep, style)
     local itemRep = math.floor(turnIns * REP_PER_TURNIN * mult)
     top[#top + 1] = table.concat(counts, "   ")
     top[#top + 1] = "Furbolgs killed: " .. Format(charDb.kills)
+    if not GetCVarBool("nameplateShowEnemies") then
+        top[#top + 1] = "|cff999999Show enemy nameplates (Ctrl+V) to count kills.|r"
+    end
 
     if rep >= THRESHOLDS[8] then
         top[#top + 1] = "|cff00ff00Exalted reached!|r"
@@ -459,6 +463,7 @@ frame:RegisterEvent("UPDATE_FACTION")
 frame:RegisterEvent("BAG_UPDATE")
 frame:RegisterEvent("PLAYERBANKSLOTS_CHANGED")
 frame:RegisterEvent("UNIT_HEALTH")
+frame:RegisterEvent("CVAR_UPDATE") -- enemy nameplates switched on or off
 
 -- Slash commands ------------------------------------------------------------
 
