@@ -7,10 +7,13 @@ When the user asks for something about Timbermaw or "Grumegueules" without namin
 it is here.
 
 ## Status
-- Version 1.3.0. CurseForge project "Timbermaw Tracker" created by the user on 2026-11-27.
+- Version 1.4.0 (kill total). CurseForge project "Timbermaw Tracker" created by the user on
+  2026-11-27, with 1.3.0.
 - Never tested in game so far. Unconfirmed: the Interface number (16001), the dragon crop and
   badge position, the laurel and sprig positions, `SetPortraitToTexture` with an icon file ID,
-  and whether a login can trigger one spurious gain flash.
+  whether a login can trigger one spurious gain flash, whether the combat log can be registered
+  on this client, whether a pet's killing blow fires `PARTY_KILL`, and the furbolg NPC IDs on
+  Forever.
 
 ## Structure (TimbermawTracker.lua)
 - Constants at the top: game values (`FACTION_ID`, `REP_PER_KILL`, `REP_PER_TURNIN`,
@@ -29,8 +32,17 @@ it is here.
   centered on the top edge, standing name and progress bar), the sprig (bottom center), the two
   laurels (sides, the right one mirrored) and the dragon badge (top right: round portrait with
   the feather icon inside the cropped target-frame dragon).
-- Saved variables `TimbermawTrackerDB`: `cap` ("honored"/"revered"), `diplo` (0-5), `shown`,
-  `point` (window position).
+- Saved variables `TimbermawTrackerDB` (account): `cap` ("honored"/"revered"), `diplo` (0-5),
+  `shown`, `point` (window position). `TimbermawTrackerCharDB` (per character): `kills`.
+  Saved variables live in `WTF\`, outside `Interface\AddOns\`: an addon cannot write any other
+  file, and this is why an update or a reinstall keeps them.
+- Kill total: the user chose killing blows from the combat log (2026-11-27) over counting
+  reputation gains, because gains stop at the cap. `PARTY_KILL` whose source is the player or
+  their pet, and whose target's NPC ID (6th field of the creature GUID) is in `FURBOLGS`.
+  Kills by other group members are not counted; kills before 1.4.0 are lost. The combat log is
+  registered through `pcall`: if the client refuses it, the window says the total is not tracked.
+  `FURBOLGS` holds the 13 normal Deadwood/Winterfall IDs from warcraft.wiki.gg; named furbolgs
+  are not counted.
 - Slash commands `/grume` and `/timbermaw`: no argument toggles the window; `cap`, `diplo`,
   `reset`; `preview <standing>|off` only in dev mode (shows a standing's style and flashes).
 

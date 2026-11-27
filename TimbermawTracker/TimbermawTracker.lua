@@ -13,6 +13,14 @@ local ITEMS = {
     { id = 21383, label = "Beads" },    -- Winterfall Spirit Beads
 }
 
+-- Normal Deadwood (Felwood) and Winterfall (Winterspring) furbolgs counted in the kill total,
+-- by NPC ID (warcraft.wiki.gg, November 2026). Named and rare furbolgs are not counted.
+local FURBOLGS = {
+    [7153] = true, [7154] = true, [7155] = true, [7156] = true, [7157] = true, [7158] = true, -- Deadwood
+    [7438] = true, [7439] = true, [7440] = true, [7441] = true, [7442] = true,               -- Winterfall
+    [10916] = true, [14372] = true,                                                          -- Winterfall
+}
+
 -- Lower bound of each standing, in absolute reputation (1 = Hated ... 8 = Exalted).
 local THRESHOLDS = { -42000, -6000, -3000, 0, 3000, 9000, 21000, 42000 }
 local EXALTED_MAX = 43000
@@ -51,7 +59,9 @@ local DEFAULTS = { cap = "revered", diplo = 0, shown = true }
 
 local GetCount = (C_Item and C_Item.GetItemCount) or GetItemCount
 local GetIcon = (C_Item and C_Item.GetItemIconByID) or GetItemIcon
-local db
+local GetCombatLogEvent = CombatLogGetCurrentEventInfo or (C_CombatLog and C_CombatLog.GetCurrentEventInfo)
+local db, charDb -- account-wide settings, per-character kill total
+local killsTracked -- false when the client refused the combat log event
 local lastRep, previewStanding, currentStyle
 
 local function Format(n)
@@ -128,6 +138,7 @@ local function BuildText(rep, style)
     end
     local itemRep = math.floor(turnIns * REP_PER_TURNIN * mult)
     top[#top + 1] = table.concat(counts, "   ")
+    top[#top + 1] = "Furbolgs killed: " .. (killsTracked and Format(charDb.kills) or "not tracked on this client")
 
     if rep >= THRESHOLDS[8] then
         top[#top + 1] = "|cff00ff00Exalted reached!|r"
@@ -397,7 +408,26 @@ end
 
 -- Events --------------------------------------------------------------------
 
+-- Counts a furbolg when the player or their pet lands the killing blow.
+local function OnCombatLog()
+    local _, subevent, _, sourceGUID, _, _, _, destGUID = GetCombatLogEvent()
+    if subevent ~= "PARTY_KILL" or not charDb
+        or (sourceGUID ~= UnitGUID("player") and sourceGUID ~= UnitGUID("pet")) then
+        return
+    end
+    -- Creature GUID: "Creature-0-server-instance-zone-npcId-spawn".
+    local unitType, _, _, _, _, npcId = strsplit("-", destGUID or "")
+    if unitType == "Creature" and FURBOLGS[tonumber(npcId)] then
+        charDb.kills = charDb.kills + 1
+        Refresh()
+    end
+end
+
 frame:SetScript("OnEvent", function(_, event, arg1)
+    if event == "COMBAT_LOG_EVENT_UNFILTERED" then
+        OnCombatLog()
+        return
+    end
     if event == "ADDON_LOADED" then
         if arg1 ~= ADDON_NAME then
             return
@@ -409,6 +439,9 @@ frame:SetScript("OnEvent", function(_, event, arg1)
                 db[key] = value
             end
         end
+        TimbermawTrackerCharDB = TimbermawTrackerCharDB or {}
+        charDb = TimbermawTrackerCharDB
+        charDb.kills = charDb.kills or 0
         PlaceFrame()
         SetShown(db.shown)
         return
@@ -421,6 +454,9 @@ frame:RegisterEvent("PLAYER_ENTERING_WORLD")
 frame:RegisterEvent("UPDATE_FACTION")
 frame:RegisterEvent("BAG_UPDATE")
 frame:RegisterEvent("PLAYERBANKSLOTS_CHANGED")
+-- Patch 12.0 notes say registering the combat log errors on 12.0 clients: keep the addon working
+-- without the kill total if this client refuses it.
+killsTracked = GetCombatLogEvent ~= nil and pcall(frame.RegisterEvent, frame, "COMBAT_LOG_EVENT_UNFILTERED")
 
 -- Slash commands ------------------------------------------------------------
 

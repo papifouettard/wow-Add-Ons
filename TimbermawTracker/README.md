@@ -10,6 +10,9 @@ World of Warcraft: Forever.
   turn-ins they make and the standing you reach by handing them in.
 - How many Deadwood / Winterfall furbolgs you still have to kill before kills stop giving
   reputation.
+- How many Deadwood / Winterfall furbolgs this character has killed since the addon was
+  installed (your killing blows and your pet's, kills after the reputation cap included). The
+  total is kept in your `WTF` folder, so updating or reinstalling the addon does not reset it.
 - How many feathers or beads you still need for Exalted.
 
 The window shimmers on every Timbermaw gain, and the kills line blinks when it goes down. It gets
